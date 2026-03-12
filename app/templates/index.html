@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Stock Predictor</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="badge">Machine Learning Project</div>
+            <h1>AI Stock Predictor</h1>
+            <p>
+                Predict the next-day movement of Apple stock using a machine learning model
+                trained on historical market data, rolling averages, lag features, and volatility indicators.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Stock Overview</h2>
+                <span class="ticker">AAPL</span>
+            </div>
+
+            <p class="subtext">
+                Click the button below to generate the latest model prediction.
+            </p>
+
+            <button id="predictBtn">Predict Next-Day Movement</button>
+
+            <div id="result" class="result hidden">
+                <h3>Prediction Result</h3>
+                <p><strong>Direction:</strong> <span id="predictionText"></span></p>
+
+                <div class="probability">
+                    <label>Probability Up</label>
+                    <div class="bar">
+                        <div id="upBar" class="fill up"></div>
+                    </div>
+                    <span id="upValue"></span>
+                </div>
+
+                <div class="probability">
+                    <label>Probability Down</label>
+                    <div class="bar">
+                        <div id="downBar" class="fill down"></div>
+                    </div>
+                    <span id="downValue"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Built with FastAPI, Scikit-learn, Pandas, and yFinance</p>
+        </div>
+    </div>
+
+    <script>
+        const predictBtn = document.getElementById("predictBtn");
+        const resultBox = document.getElementById("result");
+        const predictionText = document.getElementById("predictionText");
+        const upBar = document.getElementById("upBar");
+        const downBar = document.getElementById("downBar");
+        const upValue = document.getElementById("upValue");
+        const downValue = document.getElementById("downValue");
+
+        predictBtn.addEventListener("click", async () => {
+            predictBtn.disabled = true;
+            predictBtn.innerText = "Predicting...";
+
+            try {
+                const response = await fetch("/predict");
+                const data = await response.json();
+
+                if (data.error) {
+                    predictionText.innerText = "Error: " + data.error;
+                    resultBox.classList.remove("hidden");
+                } else {
+                    predictionText.innerText = data.prediction;
+
+                    const up = (data.probability_up * 100).toFixed(2);
+                    const down = (data.probability_down * 100).toFixed(2);
+
+                    upBar.style.width = up + "%";
+                    downBar.style.width = down + "%";
+
+                    upValue.innerText = up + "%";
+                    downValue.innerText = down + "%";
+
+                    resultBox.classList.remove("hidden");
+                }
+            } catch (error) {
+                predictionText.innerText = "Failed to fetch prediction.";
+                resultBox.classList.remove("hidden");
+            }
+
+            predictBtn.disabled = false;
+            predictBtn.innerText = "Predict Next-Day Movement";
+        });
+    </script>
+</body>
+</html>
